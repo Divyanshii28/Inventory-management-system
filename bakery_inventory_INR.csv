@@ -1,0 +1,21 @@
+Product Name,Product ID,Category,Current Stock Level,Reorder Level,Lead Time (Days),Status
+Milk Bread (400g),P001,Bread,54,30,1,Adequate
+Whole Wheat Loaf,P002,Bread,17,30,1,Reorder
+Ladi Pav (Pack of 6),P003,Bread,62,30,1,Adequate
+Burger Buns (Pack of 4),P004,Bread,37,30,1,Adequate
+Garlic Bread Stick,P005,Bread,43,30,2,Adequate
+Veg Puff,P006,Savory,51,30,1,Adequate
+Chicken Puff,P007,Savory,121,30,1,Adequate
+Paneer Tikka Roll,P008,Savory,75,30,1,Adequate
+Aloo Patty,P009,Savory,45,30,1,Adequate
+Pineapple Pastry,P010,Pastry,97,30,2,Adequate
+Black Forest Cake (500g),P011,Cake,13,30,3,Reorder
+Chocolate Truffle Pastry,P012,Pastry,11,30,2,Reorder
+Red Velvet Cake (1kg),P013,Cake,90,30,3,Adequate
+Fruit Cake Bar,P014,Cake,119,30,5,Adequate
+Choc Chip Cookies (200g),P015,Cookie,146,30,5,Adequate
+Nankhatai Pack,P016,Cookie,22,30,5,Reorder
+Jeera Biscuits,P017,Cookie,109,30,5,Adequate
+Almond Biscotti,P018,Cookie,95,30,7,Adequate
+Cold Coffee Bottle,P019,Beverage,32,30,2,Adequate
+Fresh Lime Juice,P020,Beverage,15,30,1,Reorder
