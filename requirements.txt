@@ -1,7 +1,10 @@
-streamlit
+flask>=3.0.0
 pandas
 numpy
 scikit-learn
 plotly
 statsmodels
 scipy
+anthropic
+reportlab
+openpyxl

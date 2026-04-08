@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BakeryIQ – Inventory & Supply Chain Intelligence</title>
+  <meta name="description" content="BakeryIQ: AI-powered inventory, demand forecasting, and supply chain intelligence for bakeries." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════  LOGIN  ══════════════════════════════════════════ -->
+<div id="login-screen" class="screen active">
+  <div class="login-bg">
+    <div class="login-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">🥐</div>
+    <h1 class="login-title">BakeryIQ</h1>
+    <p class="login-sub">Inventory &amp; Supply Chain Intelligence</p>
+    <div id="login-error" class="alert alert-error hidden"></div>
+    <div class="form-group">
+      <label for="inp-username">Username</label>
+      <input id="inp-username" type="text" placeholder="Enter username" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label for="inp-password">Password</label>
+      <input id="inp-password" type="password" placeholder="Enter password" autocomplete="current-password" />
+    </div>
+    <button id="btn-login" class="btn btn-primary btn-full">Sign In</button>
+    <div class="demo-creds">
+      <strong>Demo credentials</strong><br/>
+      admin / admin123 &nbsp;·&nbsp; manager / manager123 &nbsp;·&nbsp; viewer / viewer123
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════  APP SHELL  ══════════════════════════════════════ -->
+<div id="app-screen" class="screen">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-logo">🥐</span>
+      <span class="sidebar-brand">BakeryIQ</span>
+      <button id="btn-toggle-sidebar" class="sidebar-toggle" aria-label="Toggle sidebar">&#9776;</button>
+    </div>
+
+    <div id="user-badge" class="user-badge"></div>
+
+    <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">📂 Data</div>
+      <p class="sidebar-hint">Upload CSVs or use the local files in the project folder.</p>
+      <div class="upload-grid">
+        <label class="upload-btn" for="up-sales">Sales CSV</label>
+        <input id="up-sales" type="file" accept=".csv" data-key="sales" class="hidden-input" />
+        <label class="upload-btn" for="up-inv">Inventory CSV</label>
+        <input id="up-inv" type="file" accept=".csv" data-key="inventory" class="hidden-input" />
+        <label class="upload-btn" for="up-mfg">Manufacturing CSV</label>
+        <input id="up-mfg" type="file" accept=".csv" data-key="manufacturing" class="hidden-input" />
+        <label class="upload-btn" for="up-sup">Suppliers CSV</label>
+        <input id="up-sup" type="file" accept=".csv" data-key="suppliers" class="hidden-input" />
+      </div>
+      <button id="btn-upload" class="btn btn-success btn-full mt-8">⬆ Upload Files</button>
+      <div id="upload-status" class="upload-status hidden"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button id="btn-signout" class="btn btn-outline btn-full">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main id="main-content">
+
+    <!-- GLOBAL SPINNER -->
+    <div id="global-spinner" class="global-spinner hidden">
+      <div class="spinner-ring"></div>
+      <span id="spinner-text">Loading…</span>
+    </div>
+
+    <!-- ── EXECUTIVE DASHBOARD ─────────────────────────────────────────── -->
+    <section id="page-executive-dashboard" class="page hidden">
+      <div class="page-header">
+        <h1 id="dash-title">📊 Executive Dashboard</h1>
+        <p id="dash-subtitle" class="page-subtitle"></p>
+      </div>
+      <div id="dash-alert" class="alert alert-warning hidden"></div>
+      <div id="kpi-row" class="kpi-row"></div>
+      <div class="chart-full mt-16">
+        <div id="chart-revenue" class="chart-card"></div>
+      </div>
+      <div class="chart-row mt-16">
+        <div id="chart-category" class="chart-card"></div>
+        <div id="chart-location" class="chart-card"></div>
+      </div>
+      <div class="chart-row mt-16" style="grid-template-columns:2fr 1fr;">
+        <div id="chart-top-products" class="chart-card"></div>
+        <div id="chart-stock-health" class="chart-card"></div>
+      </div>
+    </section>
+
+    <!-- ── AI FORECASTING ──────────────────────────────────────────────── -->
+    <section id="page-ai-forecasting" class="page hidden">
+      <div class="page-header">
+        <h1>🤖 AI Demand Forecasting</h1>
+        <p class="page-subtitle">Random Forest Regression trained per-product on daily historical sales.</p>
+      </div>
+      <div class="two-col-layout">
+        <div class="ctrl-panel panel">
+          <div class="form-group">
+            <label for="fc-product">Product</label>
+            <select id="fc-product"></select>
+          </div>
+          <div class="form-group">
+            <label for="fc-days">Forecast horizon: <span id="fc-days-val">30</span> days</label>
+            <input id="fc-days" type="range" min="7" max="60" value="30" />
+          </div>
+          <button id="btn-run-forecast" class="btn btn-primary btn-full mt-8">▶ Run Forecast</button>
+          <div id="fc-metrics" class="metrics-mini hidden">
+            <div class="metrics-mini-title">Model Metrics</div>
+            <div class="metric-mini-row"><span>MAE</span><span id="fc-mae">–</span></div>
+            <div class="metric-mini-row"><span>RMSE</span><span id="fc-rmse">–</span></div>
+            <div class="metric-mini-row"><span>Predicted total</span><span id="fc-total">–</span></div>
+          </div>
+        </div>
+        <div class="chart-panel">
+          <div id="fc-placeholder" class="page-placeholder">Select a product and click <strong>Run Forecast</strong>.</div>
+          <div id="chart-forecast" class="chart-card hidden"></div>
+          <div id="chart-importance" class="chart-card hidden mt-16"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SMART INVENTORY ─────────────────────────────────────────────── -->
+    <section id="page-smart-inventory" class="page hidden">
+      <div class="page-header">
+        <h1>📦 Smart Inventory Optimisation</h1>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-repl">📋 Replenishment Plan</button>
+        <button class="tab-btn" data-tab="tab-abc">📊 ABC Analysis</button>
+        <button class="tab-btn" data-tab="tab-sup">🚚 Supplier Matrix</button>
+      </div>
+      <!-- Tab: Replenishment -->
+      <div id="tab-repl" class="tab-panel">
+        <p class="page-subtitle" style="margin-bottom:12px;">Safety Stock: Z·σ·√L at 95% service level.</p>
+        <div id="inv-summary" class="kpi-row kpi-row-3"></div>
+        <div id="repl-table-wrap" class="table-wrap mt-16"></div>
+      </div>
+      <!-- Tab: ABC -->
+      <div id="tab-abc" class="tab-panel hidden">
+        <p class="page-subtitle" style="margin-bottom:12px;">Top 20% of products typically drive 80% of value.</p>
+        <div id="chart-abc" class="chart-card"></div>
+      </div>
+      <!-- Tab: Supplier -->
+      <div id="tab-sup" class="tab-panel hidden">
+        <p class="page-subtitle" style="margin-bottom:12px;">Bottom-left = low cost + flexible. Ideal sourcing zone.</p>
+        <div id="chart-supplier" class="chart-card"></div>
+      </div>
+    </section>
+
+    <!-- ── EXPIRY RISK ─────────────────────────────────────────────────── -->
+    <section id="page-expiry-risk" class="page hidden">
+      <div class="page-header">
+        <h1>🗓️ Batch Expiry Simulation (FEFO)</h1>
+        <p class="page-subtitle">First-Expired-First-Out simulation: predicts which batches will expire before being sold.</p>
+      </div>
+      <div class="two-col-layout">
+        <div class="ctrl-panel panel">
+          <div class="form-group">
+            <label for="fefo-product">Analyse product</label>
+            <select id="fefo-product"></select>
+          </div>
+          <div class="form-group">
+            <label for="fefo-days">Window: <span id="fefo-days-val">30</span> days</label>
+            <input id="fefo-days" type="range" min="7" max="60" value="30" />
+          </div>
+          <button id="btn-run-fefo" class="btn btn-primary btn-full mt-8">▶ Simulate</button>
+        </div>
+        <div class="chart-panel">
+          <div id="fefo-placeholder" class="page-placeholder">Select a product and click <strong>Simulate</strong>.</div>
+          <div id="fefo-results" class="hidden">
+            <div id="fefo-kpis" class="kpi-row kpi-row-3 mb-16"></div>
+            <div id="fefo-alert" class="alert hidden"></div>
+            <div id="chart-fefo" class="chart-card mt-16"></div>
+            <div id="fefo-table-wrap" class="table-wrap mt-16"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MODEL PERFORMANCE ───────────────────────────────────────────── -->
+    <section id="page-model-performance" class="page hidden">
+      <div class="page-header">
+        <h1>📑 AI Model Validation</h1>
+        <p class="page-subtitle">Validates the Random Forest model against held-out test data for top products.</p>
+      </div>
+      <div class="panel ctrl-inline">
+        <div class="form-group inline-form-group">
+          <label for="mp-n">Validate top <span id="mp-n-val">5</span> products</label>
+          <input id="mp-n" type="range" min="3" max="10" value="5" />
+        </div>
+        <button id="btn-run-validation" class="btn btn-primary">▶ Run Validation</button>
+      </div>
+      <div id="mp-progress" class="progress-bar-wrap hidden">
+        <div id="mp-progress-inner" class="progress-bar-inner" style="width:0%"></div>
+      </div>
+      <div id="mp-results" class="hidden mt-16">
+        <div id="mp-avg" class="alert alert-success mb-16"></div>
+        <div id="mp-table-wrap" class="table-wrap"></div>
+        <div id="chart-mp" class="chart-card mt-16"></div>
+      </div>
+    </section>
+
+    <!-- ── AI ASSISTANT ────────────────────────────────────────────────── -->
+    <section id="page-ai-assistant" class="page hidden">
+      <div class="page-header">
+        <h1>💬 BakeryIQ Assistant</h1>
+        <p class="page-subtitle">Ask anything about your inventory, sales, suppliers, or expiry risk.</p>
+      </div>
+      <div id="chat-api-panel" class="panel mb-16">
+        <div class="form-group">
+          <label for="chat-api-key">Anthropic API Key</label>
+          <input id="chat-api-key" type="password" placeholder="sk-ant-..." />
+        </div>
+        <p class="sidebar-hint">Get your key at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a></p>
+      </div>
+      <div class="chat-chips" id="chat-chips"></div>
+      <div id="chat-window" class="chat-window"></div>
+      <div class="chat-input-row">
+        <input id="chat-input" type="text" placeholder="Ask about inventory, sales, suppliers…" />
+        <button id="btn-chat-send" class="btn btn-primary">Send</button>
+        <button id="btn-chat-clear" class="btn btn-outline">🗑</button>
+      </div>
+      <div id="chat-error" class="alert alert-error hidden mt-8"></div>
+    </section>
+
+    <!-- ── EXPORT REPORTS ──────────────────────────────────────────────── -->
+    <section id="page-export-reports" class="page hidden">
+      <div class="page-header">
+        <h1>📤 Export Reports</h1>
+        <p class="page-subtitle">Download your inventory data as a formatted PDF or Excel workbook.</p>
+      </div>
+      <div class="export-grid">
+        <div class="export-card panel">
+          <div class="export-icon">📄</div>
+          <div class="export-title">PDF Report</div>
+          <p class="export-desc">Executive summary · Inventory table · Replenishment plan · Top products</p>
+          <a id="btn-export-pdf" href="/api/export/pdf" class="btn btn-primary btn-full mt-8">⬇ Download PDF</a>
+        </div>
+        <div class="export-card panel">
+          <div class="export-icon">📊</div>
+          <div class="export-title">Excel Workbook</div>
+          <p class="export-desc">5 sheets · Inventory · Sales · Replenishment · Suppliers · Manufacturing</p>
+          <a id="btn-export-excel" href="/api/export/excel" class="btn btn-success btn-full mt-8">⬇ Download Excel</a>
+        </div>
+      </div>
+      <div class="panel mt-24">
+        <h3 style="margin-bottom:16px;">What's included</h3>
+        <div class="export-detail-grid">
+          <div>
+            <strong>PDF Report</strong>
+            <ul>
+              <li>Executive KPI summary (revenue, orders, reorder count)</li>
+              <li>Full inventory status table (reorder rows highlighted)</li>
+              <li>Smart replenishment plan with EOQ &amp; safety stock</li>
+              <li>Top 10 products by revenue</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Excel Workbook (5 sheets)</strong>
+            <ul>
+              <li><code>Inventory</code> — all products with status highlights</li>
+              <li><code>Sales Summary</code> — revenue by product + bar chart</li>
+              <li><code>Replenishment</code> — EOQ, safety stock, reorder points</li>
+              <li><code>Suppliers</code> — full supplier master data</li>
+              <li><code>Manufacturing</code> — recent production batches</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── NO DATA PAGE ────────────────────────────────────────────────── -->
+    <section id="page-no-data" class="page hidden">
+      <div class="empty-state">
+        <div class="empty-icon">📂</div>
+        <h2>No Data Loaded</h2>
+        <p>Upload your CSV files using the sidebar, or place the default CSV files in the project folder and refresh.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
