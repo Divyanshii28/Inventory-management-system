@@ -19,7 +19,6 @@
 - [Data Format](#data-format)
 - [API Documentation](#api-documentation)
 - [Authentication](#authentication)
-- [Screenshots](#screenshots)
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 - [License](#license)
@@ -320,22 +319,6 @@ All endpoints require authentication and return JSON responses.
 - Session-based authentication
 - Role-based access control
 - Secure API key handling for external services
-
-## Screenshots
-
-### Executive Dashboard
-![Dashboard Screenshot](screenshots/dashboard.png)
-*Real-time KPIs and revenue trends visualization*
-
-### AI Forecasting Interface
-![Forecasting Screenshot](screenshots/forecasting.png)
-*Demand prediction with feature importance analysis*
-
-### Inventory Optimization
-![Inventory Screenshot](screenshots/inventory.png)
-*Replenishment plan with ABC analysis*
-
-*(Screenshots will be added to the `screenshots/` directory)*
 
 ## Troubleshooting
 
